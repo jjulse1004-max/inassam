@@ -25,6 +25,9 @@ import { makeCard, layeredCard, clusterLayout, boxFold } from 'papercraft/lib/pa
 import * as EX from 'papercraft/examples/countryside.js';
 import { createLife } from 'papercraft/lib/paper-life.js';
 import { createHarness } from './harness.js';
+import { glideSchedule, polarCameraPos, checkContinuity } from 'papercraft/lib/paper-motion.js';
+import { renderScoreOffline } from 'papercraft/lib/paper-music.js';
+const FILM = new URLSearchParams(location.search).has('film');   // ?film: the 12 s opening film (no clicks, scripted camera)
 
 const C = {
   ground: '#c9c4a8', groundB: '#b9b594', grass: '#97a274', lane: '#ebe4cd', yard: '#e4dfca',
@@ -36,7 +39,8 @@ const C = {
 };
 
 const laneX = (z) => 3 + z * 0.62 + Math.sin(z * 0.14 + 1) * 2.6 + Math.sin(z * 0.23) * 2.0;   // bottom right -> top left
-const H = createHarness({ ground: C.ground, view: { pitch: 47, dist: 62, target: [0, 1.5, -7] }, bounds: { x0: -64, x1: 64, z0: -62, z1: 38 } });
+const H = createHarness({ ground: C.ground, view: { pitch: 47, dist: 62, target: [0, 1.5, -7] }, bounds: { x0: -64, x1: 64, z0: -62, z1: 38 },
+  ...(FILM ? { autoOpen: false, roam: true, crossTurn: 40 } : {}) });
 const { flags } = H;
 let RES = 1;
 const popup = (pts, paint, o = {}) => H.popup(pts, paint, { res: RES, ...o });
@@ -383,6 +387,35 @@ if (!flags.TEST) {
   life.reset(H.target);
   H.onStep((t, dt) => life.update(dt, H.target));
   H.onRestart(() => life.reset(H.target));
+}
+
+// ---- ?film: the opening film. The village lies flat, rises in flat-stack order, and the camera turns and dollies down
+// toward the big giwa house with its jar terrace; a felt-piano tune on a pentatonic scale (C D E G A) leads.
+if (FILM) {
+  const DUR = 12;
+  const [hx, hz] = at(HOUSES[0][0], HOUSES[0][1]);
+  const glide = glideSchedule({ duration: DUR, fps: 30, holdStart: 0.6, easeIn: 2.5, easeOut: 2.5, holdEnd: 1.0 });
+  const lerp = (a, b, u) => a + (b - a) * u;
+  const cam = (t) => {
+    const u = glide(t), tgt = [lerp(0, hx + 1.5, u), lerp(1.5, 2.2, u), lerp(-7, hz + 1, u)], azim = lerp(-0.32, 0.22, u), dist = lerp(66, 34, u), pitchDeg = lerp(52, 43, u);
+    return { tgt, yaw: azim, dist, pitchDeg, pos: polarCameraPos({ target: tgt, azim, pitchDeg, dist, time: t }) };
+  };
+  const check = checkContinuity(cam, { duration: DUR, fps: 30 });
+  if (!check.ok) console.warn('film: the camera path jumps', check.issues);
+  H.setCameraController((t, dt, ctx) => {
+    const c = cam(t);
+    ctx.target.set(...c.tgt); ctx.camera.position.set(...c.pos); ctx.camera.lookAt(ctx.target);
+    ctx.fitShadow(ctx.lights, ctx.target);
+    const k = glide(t); ctx.post.o.focusBand = lerp(0.26, 0.2, k); ctx.post.o.maxBlur = lerp(14, 16, k);
+  });
+  H.cue(0.5, () => H.setOpen(true));
+  const SCORE = { bpm: 72, gain: 0.55, seed: 9, fadeIn: 0.4, fadeOut: 1.4, bars: [
+    { beats: 4, chord: [36, 43, 52, 55], melody: [[0, 64], [1.5, 67], [3, 69]] },
+    { beats: 4, chord: [33, 40, 48, 52], melody: [[0, 67], [1, 64], [2.5, 62]] },
+    { beats: 4, chord: [29, 41, 45, 52], melody: [[0, 60], [1.5, 62], [3, 64]] },
+    { beats: 4, chord: [31, 43, 47, 50], melody: [[0, 62], [2, 67]] },
+  ], bells: [{ t: 9.2, midi: 72, vel: 0.08 }] };
+  H.setMusicRenderer((sec, sr, from) => renderScoreOffline(SCORE, sec, { sampleRate: sr, from }));
 }
 
 H.start();
