@@ -1,0 +1,10 @@
+[
+ {"id":"p1","who":"p","text":"어? 내가 그린 길이 너무 납작해 보여!","voice":"ko-KR-InJoonNeural","rate":"+8%","pitch":"+6Hz"},
+ {"id":"e1","who":"e","text":"양쪽 선을 나란히 그렸구나.","voice":"ko-KR-SunHiNeural","rate":"-4%"},
+ {"id":"p2","who":"p","text":"나란히 그리면 안 돼?","voice":"ko-KR-InJoonNeural","rate":"+8%","pitch":"+6Hz"},
+ {"id":"e2","who":"e","text":"멀어질수록 선들은 한 점으로 모여 보여. 그 점이 소실점이야.","voice":"ko-KR-SunHiNeural","rate":"-4%"},
+ {"id":"p3","who":"p","text":"와, 선을 모으니까 길이 깊어졌어!","voice":"ko-KR-InJoonNeural","rate":"+8%","pitch":"+6Hz"},
+ {"id":"e3","who":"e","text":"멀리 있는 건 더 작게 그리는 것도 잊지 마.","voice":"ko-KR-SunHiNeural","rate":"-4%"},
+ {"id":"p4","who":"p","text":"우리 복도를 그려 볼까?","voice":"ko-KR-InJoonNeural","rate":"+8%","pitch":"+6Hz"},
+ {"id":"e4","who":"e","text":"좋아!","voice":"ko-KR-SunHiNeural","rate":"-4%"}
+]
