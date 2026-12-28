@@ -1,0 +1,1 @@
+출처: https://github.com/ko9ma7/korean-tts-skill (MIT), 커밋 8d29fda, 2026-12-24에 내려받음
